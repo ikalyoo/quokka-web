@@ -8,18 +8,21 @@ interface AuthGateProps {
 }
 
 /**
- * AuthGate - Wraps the app and handles Firebase auth state changes
+ * AuthGate - Wraps the app and handles authentication
  *
- * When user taps NFC on mobile:
- * 1. NestJS backend verifies and generates Firebase token
- * 2. Mobile app signs into Firebase with token
- * 3. Web app receives auth state change via onAuthStateChanged
- * 4. AuthGate shows "authenticating" animation
- * 5. After animation, app is unlocked and ready
+ * DEMO MODE: Click the "Demo Login" button to bypass NFC auth
  */
 export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
-  const { user, isLoading, isAuthenticating, setAuthenticating } = useAuthStore();
-  // setActiveView is available for future use when connecting workspace interactions
+  const { user, isLoading, isAuthenticating, setAuthenticating, setUser, setLoading } = useAuthStore();
+
+  // Demo login - bypasses NFC/Firebase
+  const handleDemoLogin = () => {
+    // Create a fake user for demo
+    setLoading(false);
+    setUser({ uid: 'demo-user', email: 'demo@quokka.app' } as any);
+    setAuthenticating(true);
+    setTimeout(() => setAuthenticating(false), 2000);
+  };
 
   // Check if user was authenticated before (for page refresh)
   useEffect(() => {
@@ -142,6 +145,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
         >
           <div className="w-6 h-6 border-2 border-[#643d2c] border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-gray-500">Waiting for NFC authentication...</p>
+
+          {/* DEMO BUTTON */}
+          <button
+            onClick={handleDemoLogin}
+            className="mt-4 px-6 py-2 bg-[#5c3e30] text-white text-sm rounded-full font-semibold hover:bg-[#4a2b1e] transition-colors shadow-md"
+          >
+            🎉 Demo Login (No NFC)
+          </button>
         </motion.div>
       </div>
     );
